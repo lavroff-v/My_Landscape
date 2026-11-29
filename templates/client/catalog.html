@@ -1,0 +1,94 @@
+{# Указываем путь к базе, так как шаблон лежит в папке client #}
+{% extends "client_base.html" %}
+
+{% block title %}Каталог товаров — Мой ландшафт{% endblock %}
+
+{% block content %}
+<div class="catalog-page">
+
+    <!-- 1. БЛОК КАТЕГОРИЙ (Верхнее меню витрины) -->
+    <section class="features">
+        <!-- Кнопка "Весь ассортимент" -->
+        <a href="{{ url_for('client.catalog') }}" class="btn-rasteniya">
+            <div class="feature-item" {% if not current_category %}style="border: 2px solid #2e7d32;"
+                 {% endif %}>
+                <h3>📦 Весь ассортимент</h3>
+                <p>Все товары нашего магазина</p>
+            </div>
+        </a>
+
+        <!-- Кнопка "Растения" -->
+        <a href="{{ url_for('client.catalog', cat='Растения') }}" class="btn-rasteniya">
+            <div class="feature-item" {% if current_category == 'Растения' %}
+                    style="border: 2px solid #2e7d32;"{% endif %}>
+                <h3>🌱 Растения</h3>
+                <p>Из лучших питомников региона</p>
+            </div>
+        </a>
+
+        <!-- Кнопка "Материалы" -->
+        <a href="{{ url_for('client.catalog', cat='Материалы и изделия') }}"
+           class="btn-rasteniya">
+            <div class="feature-item" {% if current_category =='Материалы и изделия' %}
+                    style="border: 2px solid #2e7d32;"{% endif %}>
+                <h3>🏗️ Материалы и изделия</h3>
+                <p>Для обустройства участка </p>
+            </div>
+        </a>
+
+        <!-- Кнопка "Дизайн" -->
+        <a href="{{ url_for('client.catalog', cat='Дизайн') }}" class="btn-rasteniya">
+            <div class="feature-item" {% if current_category == 'Дизайн' %}style="border: 2px solid #2e7d32;"{% endif %}>
+                <h3>🎨 Дизайн</h3>
+                <p>Профессиональные проекты</p>
+            </div>
+        </a>
+    </section>
+
+    <!-- 2. БЛОК СОРТИРОВКИ И ФИЛЬТРОВ (Заглушка) -->
+    <section class="catalog-filter" style="margin: 20px 0; padding: 10px 0; border-bottom: 1px solid #ccc;">
+        <label for="sort">Сортировка:</label>
+        <select id="sort" name="sort">
+            <option value="popular">Сначала популярные</option>
+            <option value="price_asc">Сначала дешевые</option>
+            <option value="price_desc">Сначала дорогие</option>
+        </select>
+    </section>
+
+    <!-- 3. СЕТКА ТОВАРОВ (Витрина с заглушками) -->
+    <section class="products-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-top: 30px;">
+
+        {% for product in products %}
+        <div class="product-card" style="border: 1px solid #ddd; padding: 15px; border-radius: 8px; text-align: center;">
+            <!-- Блок для картинки -->
+            <div class="product-img-stub" style="background: #e0e0e0; height: 180px; margin-bottom: 15px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #666;">
+                {% if product.image_url %}
+                     <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}"
+                          alt="{{ product.name }}" style="max-width: 100%; max-height: 100%; object-fit: cover;">
+                {% else %}
+                    [ Картинка ]
+                {% endif %}
+            </div>
+
+            <!-- Название и категория -->
+            <h3 style="margin: 10px 0;">{{ product.name }}</h3>
+            <p style="color: #888; font-size: 0.9em; margin: 0;">{{ product.category }}</p>
+
+            <!-- Цена и единица измерения -->
+            <p class="product-price" style="font-weight: bold; color: #2e7d32; margin: 10px 0;">
+                {{ product.price }} руб. / {{ product.unit }}
+            </p>
+
+            <!-- Кнопка -->
+            <button class="btn-main" style="padding: 8px 15px; cursor: pointer;">В корзину</button>
+        </div>
+        {% endfor %}
+
+        <!-- Если товаров нет -->
+        {% if not products %}
+            <p style="grid-column: 1 / -1; text-align: center; color: #666;">Товаров пока нет.</p>
+        {% endif %}
+
+    </section>
+</div>
+{% endblock %}
