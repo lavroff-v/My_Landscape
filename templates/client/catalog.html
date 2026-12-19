@@ -6,53 +6,94 @@
 {% block content %}
 <div class="catalog-page">
 
-    <!-- 1. БЛОК КАТЕГОРИЙ (Верхнее меню витрины) -->
+    {% if not current_category %}
     <section class="features">
         <!-- Кнопка "Весь ассортимент" -->
         <a href="{{ url_for('client.catalog') }}" class="btn-rasteniya">
-            <div class="feature-item" {% if not current_category %}style="border: 2px solid #2e7d32;"
-                 {% endif %}>
+            <div class="feature-item" style="border: 2px solid #2e7d32;">
                 <h3>📦 Весь ассортимент</h3>
                 <p>Все товары нашего магазина</p>
             </div>
         </a>
 
-        <!-- Кнопка "Растения" -->
-        <a href="{{ url_for('client.catalog', cat='Растения') }}" class="btn-rasteniya">
-            <div class="feature-item" {% if current_category == 'Растения' %}
-                    style="border: 2px solid #2e7d32;"{% endif %}>
-                <h3>🌱 Растения</h3>
-                <p>Из лучших питомников региона</p>
-            </div>
-        </a>
+        <!-- Вывод родительских категорий из БД -->
+        {% for cat in categories %}
+            <a href="{{ url_for('client.catalog', category_id=cat.id) }}"
+                class="btn-rasteniya">
+                <div class="feature-item"
+                    {% if current_category== cat.id|string %}
+                        style="border: 2px solid #2e7d32;"
+                    {% endif %}>
 
-        <!-- Кнопка "Материалы" -->
-        <a href="{{ url_for('client.catalog', cat='Материалы и изделия') }}"
-           class="btn-rasteniya">
-            <div class="feature-item" {% if current_category =='Материалы и изделия' %}
-                    style="border: 2px solid #2e7d32;"{% endif %}>
-                <h3>🏗️ Материалы и изделия</h3>
-                <p>Для обустройства участка </p>
-            </div>
-        </a>
-
-        <!-- Кнопка "Дизайн" -->
-        <a href="{{ url_for('client.catalog', cat='Дизайн') }}" class="btn-rasteniya">
-            <div class="feature-item" {% if current_category == 'Дизайн' %}style="border: 2px solid #2e7d32;"{% endif %}>
-                <h3>🎨 Дизайн</h3>
-                <p>Профессиональные проекты</p>
-            </div>
-        </a>
+                    <!-- Условия для подбора иконки и описания по ID -->
+                    {% if cat.id == 1 %}
+                        <h3>🌱 {{ cat.name }}</h3>
+                        <p>Из лучших питомников региона</p>
+                    {% elif cat.id == 6 %}
+                        <h3>🏗️ {{ cat.name }}</h3>
+                        <p>Для обустройства участка</p>
+                    {% elif cat.id == 10 %}
+                        <h3>🎨 {{ cat.name }}</h3>
+                        <p>Профессиональные проекты</p>
+                    {% else %}
+                        <h3>🌿 {{ cat.name }}</h3>
+                        <p>Товары и подкатегории</p>
+                    {% endif %}
+                </div>
+            </a>
+        {% endfor %}
     </section>
+    {% endif %}
 
-    <!-- 2. БЛОК СОРТИРОВКИ И ФИЛЬТРОВ (Заглушка) -->
+    <!-- Заголовок выбранной категории и кнопки подкатегорий -->
+    {% if current_category %}
+    <div class="category-header" style="margin: 20px 0;">
+        <h2>
+            Категория:
+            {{ category.name if category else 'Все товары' }}
+        </h2>
+
+        {% if category %}
+        <div class="subcategories-menu" style="margin-top: 15px;">
+            {% if category.parent_id %}
+                <a href="{{ url_for('client.catalog', category_id=category.parent_id) }}"
+                   class="btn btn-outline-primary btn-sm" style="margin-right: 10px;">
+                    Назад
+                </a>
+            {% else %}
+                <a href="{{ url_for('client.catalog') }}"
+                   class="btn btn-outline-primary btn-sm" style="margin-right: 10px;">
+                    В каталог
+                </a>
+            {% endif %}
+
+            {% for subcat in subcategories %}
+                <a href="{{ url_for('client.catalog', category_id=subcat.id) }}"
+                   class="btn btn-outline-primary btn-sm" style="margin-right: 10px;">
+                    {{ subcat.name }}
+                </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+    {% endif %}
+
     <section class="catalog-filter" style="margin: 20px 0; padding: 10px 0; border-bottom: 1px solid #ccc;">
-        <label for="sort">Сортировка:</label>
-        <select id="sort" name="sort">
-            <option value="popular">Сначала популярные</option>
-            <option value="price_asc">Сначала дешевые</option>
-            <option value="price_desc">Сначала дорогие</option>
-        </select>
+        <form method="get" action="{{ url_for('client.catalog') }}">
+            {% if current_category %}
+                <input type="hidden" name="category_id" value="{{ current_category }}">
+            {% endif %}
+            <label for="sort">Сортировка:</label>
+            <select id="sort" name="sort" onchange="this.form.submit()">
+                <option value="popular" {% if request.args.get('sort', 'popular') == 'popular' %}
+                    selected{% endif %}>Сначала популярные</option>
+                <option value="price_asc" {% if request.args.get('sort') == 'price_asc' %}
+                    selected{% endif %}>Сначала дешевые</option>
+                <option value="price_desc" {% if request.args.get('sort') == 'price_desc' %}
+                    selected{% endif %}>Сначала дорогие</option>
+            </select>
+        </form>
     </section>
 
     <!-- 3. СЕТКА ТОВАРОВ (Витрина с заглушками) -->
@@ -61,18 +102,27 @@
         {% for product in products %}
         <div class="product-card" style="border: 1px solid #ddd; padding: 15px; border-radius: 8px; text-align: center;">
             <!-- Блок для картинки -->
-            <div class="product-img-stub" style="background: #e0e0e0; height: 180px; margin-bottom: 15px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #666;">
-                {% if product.image_url %}
-                     <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}"
-                          alt="{{ product.name }}" style="max-width: 100%; max-height: 100%; object-fit: cover;">
-                {% else %}
-                    [ Картинка ]
-                {% endif %}
-            </div>
+            <a href="{{ url_for('client.product_detail', product_id=product.id) }}">
+                <div class="product-img-stub" style="background: #e0e0e0; height: 180px; margin-bottom: 15px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #666;">
+                    {% if product.image_url %}
+                        <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}"
+                            alt="{{ product.name }}" style="max-width: 100%; max-height: 100%; object-fit: cover;">
+                    {% else %}
+                        [ Картинка ]
+                    {% endif %}
+                </div>
+            </a>
 
             <!-- Название и категория -->
-            <h3 style="margin: 10px 0;">{{ product.name }}</h3>
-            <p style="color: #888; font-size: 0.9em; margin: 0;">{{ product.category }}</p>
+            {#<h3 style="margin: 10px 0;">{{ product.name }}</h3>#}
+            <h3 style="margin: 10px 0;">
+                <a href="{{ url_for('client.product_detail', product_id=product.id) }}"
+                    style="text-decoration: none; color: inherit;">
+                    {{ product.name }}
+                </a>
+            </h3>
+            <p style="color: #888; font-size: 0.9em; margin: 0;">{{
+                product.category_name }}</p>
 
             <!-- Цена и единица измерения -->
             <p class="product-price" style="font-weight: bold; color: #2e7d32; margin: 10px 0;">

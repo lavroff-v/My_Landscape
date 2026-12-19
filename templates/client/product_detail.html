@@ -1,0 +1,72 @@
+{# Указываем путь к базе, так как index лежит глубже в папке client #}
+{% extends "client_base.html" %}
+
+{% block title %} {{ product.name }} — Мой ландшафт {% endblock %}
+
+{% block content %}
+<style>
+    .product-description img {
+        max-width: 300px;
+        height: auto;
+        display: block;
+        margin: 10px 0;
+    }
+</style>
+{#<div class="product-detail" style="max-width: 900px; margin: 20px auto;">#}
+<div class="product-detail"
+     style="max-width: 1100px; margin: 20px auto; padding: 0 20px;">
+
+    <!-- Кнопка "Назад в каталог" -->
+    <p>
+        <a href="{{ url_for('client.catalog') }}"
+           class="btn btn-outline-primary btn-sm">
+            ← Назад в каталог
+        </a>
+    </p>
+
+    <h1>{{ product.name }}</h1>
+    <p style="color: #888;">Категория: {{ product.category_name }}</p>
+
+    <div style="display: flex; gap: 30px; margin-top: 20px;">
+        <!-- Большая картинка -->
+        <div style="flex: 1; background: #e0e0e0;
+                    display: flex; justify-content: center;">
+            {% if product.image_url %}
+                <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}"
+                     alt="{{ product.name }}"
+                     style="width: auto; max-height: 500px;
+                            object-fit: cover;">
+            {% else %}
+                [ Картинка ]
+            {% endif %}
+        </div>
+
+        <!-- Информация -->
+        <div style="flex: 1;">
+            <p><strong>Бренд:</strong> {{ product.brand or 'Без бренда' }}</p>
+            {#<p><strong>Описание:</strong><br>
+               {{ product.description or 'Описание отсутствует' }}</p>#}
+            <div class="product-description" style="margin-top: 15px;">
+                <strong>Описание:</strong>
+                <div style="margin-top: 10px;">
+                    {{ product.description | safe if product.description
+                        else 'Описание отсутствует' }}
+                </div>
+            </div>
+            <p><strong>Цена:</strong>
+               <span style="font-weight: bold; color: #2e7d32;
+                            font-size: 1.3em;">
+                   {{ product.price }} руб. / {{ product.unit }}
+               </span>
+            </p>
+            <p><strong>В наличии:</strong>
+               {{ product.quantity }} {{ product.unit }}</p>
+
+            <button class="btn-main" style="padding: 10px 20px;
+                    margin-top: 15px; cursor: pointer;">
+                В корзину
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

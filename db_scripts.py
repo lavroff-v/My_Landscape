@@ -2,6 +2,7 @@ import psycopg2
 from psycopg2 import sql, extras
 from db_config import Config
 from werkzeug.security import generate_password_hash
+from repositories.db import get_db_connection
 
 
 # ======================================================================
@@ -58,32 +59,48 @@ def create_table_users():
 # ======================================================================
 
 def create_table_products():
-    """Создает таблицу товаров с учетом доступности, категорий и веса."""
+    """Создает таблицу products с актуальной структурой и внешним ключом."""
     query = """
-    CREATE TABLE IF NOT EXISTS products (
-        id SERIAL PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        brand VARCHAR(100) DEFAULT 'Без бренда',
-        category VARCHAR(100) DEFAULT 'Разное',
-        description TEXT,
-        price DECIMAL(10, 2) NOT NULL,
-        image_url TEXT,
-        quantity DECIMAL(10, 3) NOT NULL DEFAULT 0,
-        unit VARCHAR(10) NOT NULL DEFAULT 'шт.',
-        is_available BOOLEAN DEFAULT TRUE,  -- Тот самый переключатель доступности
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT unique_name_brand UNIQUE (name, brand)
-    );
+        CREATE TABLE IF NOT EXISTS products (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            brand VARCHAR(100) DEFAULT 'Без бренда',
+            category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+            description TEXT,
+            price DECIMAL(10, 2) NOT NULL,
+            quantity DECIMAL(10, 3) NOT NULL DEFAULT 0,
+            unit VARCHAR(10) NOT NULL DEFAULT 'шт.',
+            image_url TEXT,
+            is_available BOOLEAN DEFAULT TRUE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            CONSTRAINT unique_name_brand UNIQUE (name, brand)
+        );
     """
     try:
-        # Используем ваш конфиг
-        with psycopg2.connect(**Config.DB_CONFIG) as conn:
+        with get_db_connection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute(query)
-                conn.commit()
-                return "Таблица товаров (products) успешно создана или уже существует."
+            conn.commit()
+        print("Таблица products успешно создана.")
     except Exception as e:
-        return f"Ошибка при создании таблицы товаров: {e}"
+        print(f"Ошибка при создании таблицы: {e}")
+
+
+# ======================================================================
+#   Удаление таблицы товаров.
+# ======================================================================
+
+def drop_products_table():
+    """Удаляет таблицу products из БД, если она существует."""
+    query = "DROP TABLE IF EXISTS products;"
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(query)
+            conn.commit()
+        print("Таблица products успешно удалена.")
+    except Exception as e:
+        print(f"Ошибка при удалении таблицы: {e}")
 
 
 # ======================================================================
@@ -181,13 +198,90 @@ def create_table_categories():
         return f"Ошибка при создании таблицы категорий: {e}"
 
 
+def seed_categories():
+    """Наполняет таблицу categories начальными разделами и подкатегориями."""
+    catalog = {
+        "Растения": [
+            "Однолетние цветы",
+            "Многолетние цветы",
+            "Декоративные деревья и кустарники",
+            "Плодовые деревья и кустарники"
+        ],
+        "Материалы и изделия": [
+            "Декоративный камень",
+            "Изделия из дерева",
+            "Малые архитектурные формы"
+        ],
+        "Дизайн": []
+    }
+    try:
+        with psycopg2.connect(**Config.DB_CONFIG) as conn:
+            with conn.cursor() as cursor:
+                for main_cat, subcats in catalog.items():
+                    # 1. Вставляем главную категорию (parent_id = NULL)
+                    cursor.execute(
+                        "INSERT INTO categories (name, parent_id) VALUES (%s, NULL) RETURNING id;",
+                        (main_cat,)
+                    )
+                    parent_id = cursor.fetchone()[0]
+
+                    # 2. Вставляем её подкатегории с привязкой к parent_id
+                    for sub in subcats:
+                        cursor.execute(
+                            "INSERT INTO categories (name, parent_id) VALUES (%s, %s);",
+                            (sub, parent_id)
+                        )
+                conn.commit()
+                return "Начальные категории успешно добавлены!"
+    except psycopg2.IntegrityError:
+        return "Категории уже существуют в базе данных."
+    except Exception as e:
+        return f"Ошибка при заполнении категорий: {e}"
+
+
+# def link_products_to_categories():
+#     """Добавляет внешний ключ category_id в таблицу products."""
+#     query = """
+#     ALTER TABLE products
+#     ADD COLUMN IF NOT EXISTS category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL;
+#     """
+#     try:
+#         with psycopg2.connect(**Config.DB_CONFIG) as conn:
+#             with conn.cursor() as cursor:
+#                 cursor.execute(query)
+#                 conn.commit()
+#                 return "Колонка category_id успешно добавлена в таблицу products!"
+#     except Exception as e:
+#         return f"Ошибка при обновлении таблицы products: {e}"
+#
+#
+# def drop_old_category_column():
+#     """Удаляет устаревшую текстовую колонку category."""
+#     query = """
+#     ALTER TABLE products
+#     DROP COLUMN IF EXISTS category;
+#     """
+#     try:
+#         with psycopg2.connect(**Config.DB_CONFIG) as conn:
+#             with conn.cursor() as cursor:
+#                 cursor.execute(query)
+#                 conn.commit()
+#                 return "Старая колонка category успешно удалена!"
+#     except Exception as e:
+#         return f"Ошибка при удалении колонки: {e}"
+
+
 if __name__ == "__main__":
 
 
     # create_database(Config.DB_CONFIG['database'], Config.DB_CONFIG['user'],Config.DB_CONFIG['password'])
     # print(create_table_users())
-    # print(create_table_products())
+    # create_table_products()
+    # drop_products_table()
     # print(insert_test_products())
     # print(create_admin())
     # print(create_table_categories())
+    # print(seed_categories())
+    # print(link_products_to_categories())
+    # print(drop_old_category_column())
     pass

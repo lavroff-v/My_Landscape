@@ -42,7 +42,9 @@
                         <strong>{{ product.name }}</strong><br>
                         <small style="color: #666;">{{ product.brand }}</small>
                     </td>
-                    <td style="padding: 10px; border: 1px solid #ccc;">{{ product.category }}</td>
+                    {#<td style="padding: 10px; border: 1px solid #ccc;">{{ product.category }}</td>#}
+                    <td style="padding: 10px; border: 1px solid #ccc;">{{
+                        product.category_name }}</td>
                     <td style="padding: 10px; border: 1px solid #ccc;">{{ product.price }} </td>
                     <td style="padding: 10px; border: 1px solid #ccc;">{{ product.quantity }} {{ product.unit }}</td>
                     <td style="padding: 10px; border: 1px solid #ccc;">

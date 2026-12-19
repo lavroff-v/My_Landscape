@@ -5,6 +5,7 @@ import os
 import uuid
 #from werkzeug.utils import secure_filename
 from flask import current_app # чтобы достать путь к папке загрузок
+from repositories.categories import (get_all_categories, get_parent_category_ids)
 
 
 admin = Blueprint('admin', __name__)
@@ -66,12 +67,13 @@ def add_product_route():
         # 1. Получаем данные из формы
         name = request.form.get('name')
         brand = request.form.get('brand')
-        category = request.form.get('category')
+        # category = request.form.get('category')
+        raw_cat_id = request.form.get('category_id')
+        category_id = int(raw_cat_id) if raw_cat_id else None
         description = request.form.get('description')
         price = request.form.get('price')
         quantity = request.form.get('quantity')
         unit = request.form.get('unit')
-
 
         # 2. Обрабатываем картинку
         image = request.files.get('image')
@@ -87,14 +89,22 @@ def add_product_route():
 
         # 3. Вызываем функцию из репозитория!
         add_product_to_db(
-            name=name, brand=brand, category=category, description=description,
+            name=name, brand=brand, category_id=category_id,
+            description=description,
             price=price, quantity=quantity, unit=unit, image_url=image_url
         )
 
         flash('Товар успешно добавлен!', 'success')
         return redirect(url_for('admin.products_list'))
 
-    return render_template('admin/add_product.html')
+    # return render_template('admin/add_product.html')
+    categories = get_all_categories()
+    parent_ids = get_parent_category_ids()
+    return render_template(
+        'admin/add_product.html',
+        categories=categories,
+        parent_ids = parent_ids
+    )
 
 
 #     *****  СТАРАЯ АДМИНКА  *****

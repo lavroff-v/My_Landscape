@@ -15,3 +15,4 @@ app.register_blueprint(admin, url_prefix='/admin')
 
 if __name__ == '__main__':
     app.run(debug=True)
+    # app.run(debug=True, use_reloader=False)

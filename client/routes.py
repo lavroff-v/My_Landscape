@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for
-from repositories.products import get_all_products
+from repositories.products import get_all_products, get_product_by_id
+from repositories.categories import ( get_root_categories, get_subcategories,
+                                      get_category_by_id)
 
 
 # Создаем Blueprint для клиента
@@ -29,25 +31,54 @@ def index():
     # Передаем его в шаблон index.html
     return render_template('client/index.html', name=name)
 
-#   *** @client.route('/catalog') БЕЗ КАТЕГОРИЙ ***
-# @client.route('/catalog')
-# def catalog():
-#     products = get_all_products()
-# #    return 'Страница пока в разработке'
-#     return render_template('client/catalog.html', products=products)
 
 #   *** @client.route('/catalog') С КАТЕГОРИЯМИ ***
 @client.route('/catalog')
 def catalog():
-    # Получаем параметр 'cat' из адресной строки (если его нет, будет None)
-    category = request.args.get('cat')
+    # Получаем параметр 'category_id' из адресной строки (если его нет, будет None)
+    category_id = request.args.get('category_id', type=int)
+
+    # Получаем параметр 'q'
+    search_q = request.args.get('q', '').strip()
+
+    # Получаем параметр 'sort'
+    sort = request.args.get('sort', 'popular')
 
     # Передаем категорию в функцию получения товаров
-    products = get_all_products(category_filter=category)
+    products = get_all_products(category_id=category_id, sort=sort, search_q=search_q)
+
+    categories = get_root_categories()
+
+    subcategories = []
+    if category_id:
+        subcategories = get_subcategories(category_id)
+
+    category = None
+    if category_id:
+        category = get_category_by_id(category_id)
 
     # Передаем текущую категорию в шаблон, чтобы можно было подсветить активную кнопку
-    return render_template('client/catalog.html', products=products,
-                           current_category=category)
+    return render_template(
+        'client/catalog.html',
+        products=products,
+        categories=categories,
+        current_category=category_id,
+        subcategories=subcategories,
+        category=category,
+        sort=sort
+    )
+
+
+@client.route('/product/<int:product_id>')
+def product_detail(product_id):
+    product = get_product_by_id(product_id)
+    if not product:
+        return "Товар не найден", 404
+    return render_template(
+        'client/product_detail.html',
+        product=product
+    )
+
 
 @client.route('/gallery')
 def gallery():
@@ -65,3 +96,9 @@ def contacts():
 def graph():
 #    return 'Страница ** "Контакты" ** пока в разработке'
     return render_template('client/graph.html')
+
+
+if __name__ == "__main__":
+
+    print(catalog())
+    pass

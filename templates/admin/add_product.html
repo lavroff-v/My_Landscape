@@ -28,14 +28,26 @@
             <!-- Категория -->
             <div>
                 <label style="font-weight: bold; display: block; margin-bottom: 5px;">Категория *</label>
-                <select name="category" required
+                <select name="category_id" required
                         style="width: 100%; padding: 10px; border: 1px solid #ccc;
                             border-radius: 4px; box-sizing: border-box; height: 42px;">
                     <option value="" disabled selected>— Выберите категорию —</option>
-                    <option value="Растения">Растения</option>
-                    <option value="Материалы и изделия">Материалы и
-                        изделия</option>
-                    <option value="Дизайн">Дизайн</option>
+                    {#{% for cat in categories %}
+                        <option value="{{ cat.id }}">
+                            {% if cat.parent_id %}&nbsp;&nbsp;↳ {% endif %}{{ cat.name }}
+                        </option>
+                    {% endfor %}#}
+                    {% for cat in categories %}
+                        {% if cat.id in parent_ids %}
+                            <option value="{{ cat.id }}" disabled style="font-weight: bold; color: #333;">
+                                {{ cat.name }}
+                            </option>
+                        {% else %}
+                            <option value="{{ cat.id }}">
+                                {% if cat.parent_id %}&nbsp;&nbsp;↳ {% endif %}{{ cat.name }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
                 </select>
             </div>
 

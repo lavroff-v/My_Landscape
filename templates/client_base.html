@@ -45,6 +45,19 @@
                            Лёва и Граф</a>
                     </li>
 
+                    <li class="nav-search">
+                        <form method="get"
+                              action="{{ url_for('client.catalog') }}"
+                              style="display:inline;">
+                            <input type="text" name="q"
+                                   value="{{ request.args.get('q', '') }}"
+                                   placeholder="Поиск товаров..."
+                                   class="search-input">
+                            <button type="submit"
+                                    class="search-btn">Найти</button>
+                        </form>
+                    </li>
+
                     <li class="nav-actions">
                         <!-- КОРЗИНА -->
                         <a href="#" class="nav-link-item">
