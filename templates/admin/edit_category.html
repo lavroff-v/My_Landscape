@@ -1,0 +1,54 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Редактирование категорий — Админка{% endblock %}
+
+{% block header_title %}Редактирование категорий{% endblock %}
+
+{% block content %}
+<form method="post"
+      action="{{ url_for('admin.edit_category',
+                         category_id=category.id) }}"
+      style="max-width: 500px;">
+
+    <p>
+        <label for="name">Название категории *</label><br>
+        <input type="text" id="name" name="name"
+               value="{{ category.name }}"
+               required style="width: 100%;">
+    </p>
+
+    <p>
+        <label for="icon">Иконка (эмодзи)</label><br>
+        <input type="text" id="icon" name="icon"
+               value="{{ category.icon or '' }}"
+               maxlength="10" placeholder="🌱"
+               style="width: 100px;">
+    </p>
+
+    <p>
+        <label for="parent_id">Родительская категория</label><br>
+        <select id="parent_id" name="parent_id" style="width: 100%;">
+            <option value="">— Нет (корневая) —</option>
+            {% for cat in categories %}
+                {% if cat.parent_id is none
+                      and cat.id != category.id %}
+                    <option value="{{ cat.id }}"
+                        {% if category.parent_id == cat.id %}
+                            selected
+                        {% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+    </p>
+
+    <p>
+        <button type="submit" class="btn btn-primary">
+            Сохранить
+        </button>
+        <a href="{{ url_for('admin.categories_list') }}"
+           class="btn">Отмена</a>
+    </p>
+</form>
+{% endblock %}

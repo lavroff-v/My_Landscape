@@ -105,6 +105,43 @@ def get_product_by_id(product_id):
         return None
 
 
+def update_product_in_db(product_id, name, brand, category_id,
+                         description, price, quantity, unit,
+                         image_url=None, is_available=True):
+    """Обновляет данные товара в БД."""
+    query = """
+        UPDATE products
+        SET name = %s, brand = %s, category_id = %s,
+            description = %s, price = %s, quantity = %s,
+            unit = %s, image_url = COALESCE(%s, image_url),
+            is_available = %s
+        WHERE id = %s;
+    """
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(query, (
+                    name, brand, category_id, description,
+                    price, quantity, unit, image_url,
+                    is_available, product_id,
+                ))
+                conn.commit()
+    except Exception as e:
+        print(f"Ошибка при обновлении товара: {e}")
+
+
+def delete_product_from_db(product_id):
+    """Удаляет товар из БД по его ID."""
+    query = "DELETE FROM products WHERE id = %s;"
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(query, (product_id,))
+                conn.commit()
+    except Exception as e:
+        print(f"Ошибка при удалении товара: {e}")
+
+
 if __name__ == "__main__":
 
     print(get_all_products(8))

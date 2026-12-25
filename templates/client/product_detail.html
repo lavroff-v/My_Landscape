@@ -25,7 +25,9 @@
     </p>
 
     <h1>{{ product.name }}</h1>
-    <p style="color: #888;">Категория: {{ product.category_name }}</p>
+    <p style="color: #888;">
+        Категория: {{ product.category_name or 'Без категории' }}
+    </p>
 
     <div style="display: flex; gap: 30px; margin-top: 20px;">
         <!-- Большая картинка -->

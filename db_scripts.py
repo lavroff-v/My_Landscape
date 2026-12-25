@@ -65,7 +65,10 @@ def create_table_products():
             id SERIAL PRIMARY KEY,
             name VARCHAR(255) NOT NULL,
             brand VARCHAR(100) DEFAULT 'Без бренда',
-            category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+            -- category_id INTEGER NOT NULL REFERENCES categories(id) ON  
+            -- DELETE RESTRICT, (следующая строка - замена этой) ( это 
+            -- комментарий )
+            category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
             description TEXT,
             price DECIMAL(10, 2) NOT NULL,
             quantity DECIMAL(10, 3) NOT NULL DEFAULT 0,
@@ -185,6 +188,7 @@ def create_table_categories():
         id SERIAL PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
         parent_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
+        icon VARCHAR(10),
         CONSTRAINT unique_category_in_parent UNIQUE (name, parent_id)
     );
     """
@@ -239,6 +243,22 @@ def seed_categories():
         return f"Ошибка при заполнении категорий: {e}"
 
 
+def add_icon_column():
+    """Добавляет колонку icon в таблицу categories (если её нет)."""
+    query = """
+    ALTER TABLE categories
+    ADD COLUMN IF NOT EXISTS icon VARCHAR(10);
+    """
+    try:
+        with psycopg2.connect(**Config.DB_CONFIG) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(query)
+                conn.commit()
+                return "Колонка icon добавлена."
+    except Exception as e:
+        return f"Ошибка: {e}"
+
+
 # def link_products_to_categories():
 #     """Добавляет внешний ключ category_id в таблицу products."""
 #     query = """
@@ -284,4 +304,5 @@ if __name__ == "__main__":
     # print(seed_categories())
     # print(link_products_to_categories())
     # print(drop_old_category_column())
+    # print(add_icon_column())
     pass

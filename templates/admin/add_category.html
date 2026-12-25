@@ -1,0 +1,46 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Добавление категории — Админка{% endblock %}
+
+{% block header_title %}Добавление новой категории{% endblock %}
+
+{% block content %}
+
+<form method="post"
+      action="{{ url_for('admin.add_category') }}"
+      style="max-width: 500px;">
+
+    <p>
+        <label for="name">Название категории *</label><br>
+        <input type="text" id="name" name="name"
+               required style="width: 100%;">
+    </p>
+
+    <p>
+        <label for="icon">Иконка (эмодзи)</label><br>
+        <input type="text" id="icon" name="icon"
+               maxlength="10" placeholder="🌱"
+               style="width: 100px;">
+    </p>
+
+    <p>
+        <label for="parent_id">Родительская категория</label><br>
+        <select id="parent_id" name="parent_id" style="width: 100%;">
+            <option value="">— Нет (корневая категория) —</option>
+            {% for cat in categories %}
+                {% if cat.parent_id is none %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+    </p>
+
+    <p>
+        <button type="submit" class="btn btn-primary">
+            Добавить
+        </button>
+        <a href="{{ url_for('admin.categories_list') }}"
+           class="btn">Отмена</a>
+    </p>
+</form>
+{% endblock %}

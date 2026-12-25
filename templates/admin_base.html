@@ -21,6 +21,8 @@
             <h3>Мой ландшафт-Админ</h3>
             <ul class="admin-nav">
                 <li><a href="{{ url_for('admin.statistics') }}">📊 Статистика</a></li>
+                <li><a href="{{ url_for('admin.categories_list') }}">📦 Управление
+                    категориями</a></li>
                 <li><a href="{{ url_for('admin.products_list') }}">📦 Управление
                     товарами</a></li>
                 <li><a href="{{ url_for('admin.orders') }}">📝 Заказы</a></li>
@@ -36,7 +38,8 @@
         <main class="admin-content">
             <!-- Шапка контента (хлебные крошки или статус) -->
             <div class="admin-header">
-                <h2>{% block header_title %}Панель управления{% endblock %}</h2>
+                <h2>{% block header_title %}
+                    {% endblock %}</h2>
                 <div class="admin-user-info">
                     Администратор: <strong>{{ session.get('user_name') }}</strong>
                 </div>

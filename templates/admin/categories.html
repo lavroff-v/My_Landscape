@@ -1,0 +1,52 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Управление категориями — Админка{% endblock %}
+
+{% block header_title %}Управление категориями{% endblock %}
+
+{% block content %}
+<p>
+    <a href="{{ url_for('admin.add_category') }}"
+       class="btn btn-primary">Добавить категорию</a>
+</p>
+
+<table class="table" style="width: 100%; border-collapse: collapse;">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Icon</th>
+            <th>Название</th>
+            <th>Родитель (parent_id)</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cat in categories %}
+        <tr style="border-bottom: 1px solid #ddd;">
+            <td>{{ cat.id }}</td>
+            <td>{{ cat.icon or '-' }}</td>
+            <td>{{ cat.name }}</td>
+            <td>{{ cat.parent_id or '—' }}</td>
+            <td>
+                <a href="{{ url_for('admin.edit_category',
+                                    category_id=cat.id) }}"
+                   class="btn btn-sm btn-primary">
+                   Редактировать
+                </a>
+                <form method="post"
+                      action="{{ url_for('admin.delete_category',
+                                         category_id=cat.id) }}"
+                      {#style="display: inline;"#}
+                      onsubmit="return confirm('Удалить категорию?');">
+                    <button type="submit"
+                            {#class="btn btn-sm btn-danger"#}
+                            class="btn btn-sm btn-primary">
+                        Удалить
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
